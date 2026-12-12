@@ -1,0 +1,75 @@
+openapi: 3.0.0
+info:
+  title: PC Parts Store API
+  version: 0.0.0
+tags: []
+paths:
+  /api/health:
+    get:
+      operationId: health
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+components:
+  schemas:
+    HealthResponse:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum:
+            - ok
+    InternalErrorProblem:
+      type: object
+      required:
+        - status
+        - type
+        - title
+      properties:
+        status:
+          type: number
+          enum:
+            - 500
+        type:
+          type: string
+          enum:
+            - /problems/internal-error
+        title:
+          type: string
+        detail:
+          type: string
+    NotFoundProblem:
+      type: object
+      required:
+        - status
+        - type
+        - title
+      properties:
+        status:
+          type: number
+          enum:
+            - 404
+        type:
+          type: string
+          enum:
+            - /problems/not-found
+        title:
+          type: string
+        detail:
+          type: string
+    ProblemFields:
+      type: object
+      required:
+        - title
+      properties:
+        title:
+          type: string
+        detail:
+          type: string
