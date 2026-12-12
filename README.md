@@ -14,6 +14,20 @@
 Учебный проект Хекслета: https://ru.hexlet.io/programs/middle-frontend
 Как это должно работать: https://files.hexlet.app/a/qf7bsq
 
+## Продакшен
+
+Приложение развёрнуто на Render (docker runtime, собирается из `Dockerfile`
+в корне репозитория): **https://bp426-app.onrender.com**
+
+- При старте контейнера применяется миграция схемы и идемпотентный сид каталога
+- Managed PostgreSQL: база `pcparts426` на инстансе `bp437-store-postgres`
+  (free-план Render), сервис ходит по внутреннему адресу
+- Автодеплой: пуш в `main` триггерит workflow `deploy` (GitHub Actions →
+  Render API `POST /v1/services/{id}/deploys`), секреты — `RENDER_API_KEY`,
+  `RENDER_SERVICE_ID`
+- Free-инстанс засыпает при простое: первый запрос после паузы идёт заметно
+  дольше — это ожидаемое поведение платформы
+
 ## Стек
 
 - TypeScript везде: React 19 + Vite + Mantine 8 на клиенте, Fastify 5 + Drizzle ORM на сервере
