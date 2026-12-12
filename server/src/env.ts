@@ -1,0 +1,44 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+
+// Loads .env from the project root when it exists. Real environment
+// variables (Render, CI) keep precedence: loadEnvFile does not override
+// keys that are already set in process.env.
+export function loadEnv(): void {
+  const envPath = join(import.meta.dirname, '../../.env');
+  if (existsSync(envPath)) {
+    process.loadEnvFile(envPath);
+  }
+}
+
+export function readPort(defaultPort: number): number {
+  const raw = process.env.PORT;
+
+  if (raw === undefined || raw === '') {
+    return defaultPort;
+  }
+
+  const port = Number.parseInt(raw, 10);
+
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error(`PORT must be an integer between 1 and 65535, got: ${raw}`);
+  }
+
+  return port;
+}
+
+// Fail loud: a missing or malformed DATABASE_URL must stop the startup
+// instead of degrading into confusing runtime errors later.
+export function readDatabaseUrl(): string {
+  const value = process.env.DATABASE_URL;
+
+  if (value === undefined || value === '') {
+    throw new Error('DATABASE_URL is not set. Copy .env.example to .env and fill it in.');
+  }
+
+  if (!value.startsWith('postgres://') && !value.startsWith('postgresql://')) {
+    throw new Error('DATABASE_URL must be a postgres:// or postgresql:// connection string');
+  }
+
+  return value;
+}
