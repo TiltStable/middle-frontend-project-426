@@ -16,20 +16,40 @@
 
 ## Стек
 
-- JavaScript
+- TypeScript везде: React 19 + Vite + Mantine 8 на клиенте, Fastify 5 + Drizzle ORM на сервере
+- PostgreSQL, контракт API: TypeSpec → OpenAPI (см. `contract/`)
+- Тесты: vitest (сервер), Playwright (браузер, по мере роста проекта)
 
 ## Установка
 
-<!-- Опишите установку: клонирование, зависимости, переменные окружения -->
+Требуется Node.js >= 22.
 
 ```bash
 git clone https://github.com/TiltStable/middle-frontend-project-426.git
 cd middle-frontend-project-426
+make install
+cp .env.example .env
+make build
 ```
 
 ## Использование
 
-<!-- Добавьте примеры запуска и запись asciinema — именно это смотрит работодатель -->
+```bash
+# Собранное приложение (SPA + API) на http://localhost:8080
+make start
+
+# Режим разработки: два процесса
+npm run dev:server   # API на http://localhost:8080
+npm run dev:client   # Vite dev-сервер на http://localhost:5173 (проксирует /api)
+
+# Проверки
+make lint
+make typecheck
+make test
+
+# Контракт API: contract/main.tsp -> contract/openapi.yaml -> shared/api-types.ts
+make contract
+```
 
 ---
 
