@@ -17,16 +17,18 @@
 ## Стек
 
 - TypeScript везде: React 19 + Vite + Mantine 8 на клиенте, Fastify 5 + Drizzle ORM на сервере
-- PostgreSQL, контракт API: TypeSpec → OpenAPI (см. `contract/`)
-- Тесты: vitest (сервер), Playwright (браузер, по мере роста проекта)
+- PostgreSQL (локально — docker compose, в проде — managed-база по DATABASE_URL)
+- Контракт API: TypeSpec → OpenAPI (см. `contract/`); образ приложения — Docker (multi-stage)
+- Тесты: vitest (сервер + база на PGlite), Playwright (браузер, по мере роста проекта)
 
 ## Установка
 
-Требуется Node.js >= 22.
+Требуется Node.js >= 22 и Docker.
 
 ```bash
 git clone https://github.com/TiltStable/middle-frontend-project-426.git
 cd middle-frontend-project-426
+docker compose up -d          # локальный PostgreSQL на 127.0.0.1:5434
 make install
 cp .env.example .env
 make build
@@ -35,7 +37,9 @@ make build
 ## Использование
 
 ```bash
-# Собранное приложение (SPA + API) на http://localhost:8080
+# Собранное приложение (SPA + API) на http://localhost:8080.
+# Старт применяет миграции и сид каталога, затем поднимает сервер.
+make build
 make start
 
 # Режим разработки: два процесса
@@ -49,6 +53,10 @@ make test
 
 # Контракт API: contract/main.tsp -> contract/openapi.yaml -> shared/api-types.ts
 make contract
+
+# Сборка и запуск образа (контракт проекта: один процесс на $PORT)
+docker build -t bp426 .
+docker run --rm -e PORT=8081 -e DATABASE_URL=postgres://postgres:postgres@host.docker.internal:5434/pcparts -p 8081:8081 bp426
 ```
 
 ---
