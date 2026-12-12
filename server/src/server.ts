@@ -1,19 +1,22 @@
 import { createApp } from './app.js';
 import { createDb } from './db/client.js';
+import { ensureDatabase } from './db/ensure.js';
 import { runMigrations } from './db/migrator.js';
 import { runSeed } from './db/seed.js';
 import { loadEnv, readPort, readDatabaseUrl } from './env.js';
 
 const DEFAULT_PORT = 8080;
 
-// Startup sequence required by the course contract: apply migrations and
-// the catalog seed first, then start listening. A missing or unreachable
-// database fails the startup loudly instead of degrading the app.
+// Startup sequence required by the course contract: make sure the target
+// database exists, apply migrations and the catalog seed, then start
+// listening. A missing or unreachable database fails the startup loudly
+// instead of degrading the app.
 async function startServer(): Promise<void> {
   loadEnv();
   const port = readPort(DEFAULT_PORT);
   const databaseUrl = readDatabaseUrl();
 
+  await ensureDatabase(databaseUrl);
   const db = createDb(databaseUrl);
   await runMigrations(db);
   await runSeed(db);
@@ -24,6 +27,8 @@ async function startServer(): Promise<void> {
 }
 
 startServer().catch((error: unknown) => {
-  console.error(error);
-  process.exit(1);
+  // Wait for stderr to flush before exiting: a piped collector (CI) would
+  // otherwise lose the message, and a live pool keeps the event loop busy,
+  // so the process would not exit on its own.
+  process.stderr.write(String(error) + '\n', () => process.exit(1));
 });
