@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-import { count } from 'drizzle-orm';
+import { count, eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/pglite';
 import type { PgliteDatabase } from 'drizzle-orm/pglite';
 import { migrate } from 'drizzle-orm/pglite/migrator';
@@ -44,6 +44,17 @@ describe('catalog database', () => {
     expect(categoryCount.value).toBe(9);
     expect(productCount.value).toBe(48);
     expect(promoCount.value).toBe(3);
+  });
+
+  it('exactly two products are unavailable', async () => {
+    await runSeed(db);
+
+    const [unavailableCount] = await db
+      .select({ value: count() })
+      .from(schema.products)
+      .where(eq(schema.products.available, false));
+
+    expect(unavailableCount.value).toBe(2);
   });
 
   it('every category holds at least two products', async () => {

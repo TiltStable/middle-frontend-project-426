@@ -1,6 +1,4 @@
-# Build stage: sources and build tools live here and never ship. The
-# committed SQL migrations are copied through too: the runtime applies
-# them at application start, which the course contract requires.
+# Build stage: sources and build tools live here and never ship.
 FROM node:24-alpine AS build
 WORKDIR /app
 
@@ -9,7 +7,15 @@ RUN npm ci
 
 COPY . .
 RUN npm run build
-RUN npm prune --omit=dev
+
+# Production dependencies stage: a fresh install without dev packages. A
+# separate npm ci here avoids the empty husk directories npm prune leaves
+# behind.
+FROM node:24-alpine AS prod-deps
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev
 
 # Runtime stage: only production dependencies, the built SPA, the
 # compiled server and the migration files.
@@ -18,7 +24,7 @@ WORKDIR /app
 ENV NODE_ENV=production
 
 COPY package.json package-lock.json ./
-COPY --from=build /app/node_modules ./node_modules
+COPY --from=prod-deps /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/dist-server ./dist-server
 COPY --from=build /app/drizzle ./drizzle
