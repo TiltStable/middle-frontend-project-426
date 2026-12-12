@@ -61,6 +61,10 @@ export const registerErrorHandler = (app: FastifyInstance): void => {
     }
 
     const message = error instanceof Error ? error.message : 'Validation failed';
+    // Deferred decision (see project MEMORY.md): the echo of error.message is
+    // trusted only while every 4xx source is Fastify itself. Once auth/database
+    // land, switch to a whitelist: full message for framework validation
+    // errors, fixed title for anything else.
     request.log.warn({ err: error }, 'client error');
     void reply.code(status).send({
       status,
