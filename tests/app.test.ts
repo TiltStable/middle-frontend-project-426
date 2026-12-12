@@ -3,8 +3,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createApp } from '../server/src/app';
-import { readPort } from '../server/src/env';
+import { createApp } from '../server/src/app.js';
+import { readPort } from '../server/src/env.js';
 
 function makePublicDir(): string {
   const publicDir = mkdtempSync(join(tmpdir(), 'bp426-public-'));

@@ -1,13 +1,15 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
-// Loads .env from the project root when it exists. Real environment
-// variables (Render, CI) keep precedence: loadEnvFile does not override
-// keys that are already set in process.env. Note: Node's parser silently
-// skips malformed lines (e.g. a colon-style "KEY: value"), so a typo in
-// .env means the variable is simply absent downstream.
+// Loads .env from the working directory when it exists (repo root via npm
+// start, /app in the image). In the image the variables come from the
+// platform instead, so a missing file is fine. Real environment variables
+// keep precedence: loadEnvFile does not override keys that are already set
+// in process.env. Note: Node's parser silently skips malformed lines (e.g.
+// a colon-style "KEY: value"), so a typo in .env means the variable is
+// simply absent downstream.
 export function loadEnv(): void {
-  const envPath = join(import.meta.dirname, '../../.env');
+  const envPath = join(process.cwd(), '.env');
   if (existsSync(envPath)) {
     process.loadEnvFile(envPath);
   }
