@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:18-alpine
+    container_name: bp426-postgres
+    ports:
+      - "5434:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: pcparts
+      PGDATA: /var/lib/postgresql/data
+    volumes:
+      - bp426_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d pcparts"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  bp426_pgdata:

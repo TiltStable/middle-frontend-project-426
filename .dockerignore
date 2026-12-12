@@ -1,0 +1,17 @@
+node_modules
+dist
+dist-server
+.git
+.env
+.env.local
+MEMORY.md
+*.log
+test-results
+playwright-report
+coverage
+.playwright-mcp
+tests
+e2e
+contract
+.github
+compose.yaml
