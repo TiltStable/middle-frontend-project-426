@@ -471,7 +471,7 @@ export const seedProducts: ProductSeed[] = [
     price: 9490,
     categorySlug: 'okhlazhdenie',
     imageUrl: img('okhlazhdenie'),
-    available: false,
+    available: true,
     specs: { type: 'СЖО 240 мм', tdp: '350 Вт', sockets: 'AM5, LGA1700' },
   },
   {
