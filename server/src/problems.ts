@@ -19,11 +19,13 @@ export interface Problem {
 
 // A route-level error carrying its Problem Details payload. instanceof
 // routing in the error handler keeps routes declarative: throw and go.
+// extra is narrowed to detail so status/type always come from the factory
+// arguments: the body must never disagree with the HTTP status code.
 export class HttpProblem extends Error {
   readonly statusCode: number;
   readonly problem: Problem;
 
-  constructor(status: number, type: ProblemType, title: string, extra: Partial<Problem> = {}) {
+  constructor(status: number, type: ProblemType, title: string, extra: { detail?: string } = {}) {
     super(title);
     this.statusCode = status;
     this.problem = { status, type, title, ...extra };
@@ -39,6 +41,10 @@ export const notFoundProblem = (): HttpProblem =>
 export const registerErrorHandler = (app: FastifyInstance): void => {
   app.setErrorHandler((error, request, reply) => {
     if (error instanceof HttpProblem) {
+      // Deliberate 5xx problems must stay visible in the logs too.
+      if (error.statusCode >= 500) {
+        request.log.error(error);
+      }
       void reply.code(error.statusCode).send(error.problem);
       return;
     }

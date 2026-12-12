@@ -3,7 +3,9 @@ import { join } from 'node:path';
 
 // Loads .env from the project root when it exists. Real environment
 // variables (Render, CI) keep precedence: loadEnvFile does not override
-// keys that are already set in process.env.
+// keys that are already set in process.env. Note: Node's parser silently
+// skips malformed lines (e.g. a colon-style "KEY: value"), so a typo in
+// .env means the variable is simply absent downstream.
 export function loadEnv(): void {
   const envPath = join(import.meta.dirname, '../../.env');
   if (existsSync(envPath)) {
@@ -18,9 +20,15 @@ export function readPort(defaultPort: number): number {
     return defaultPort;
   }
 
+  // parseInt silently coerces "8080abc" and "8080.5" into 8080: validate the
+  // raw string first so garbage fails loudly instead of picking a nearby port.
+  if (!/^\d+$/.test(raw.trim())) {
+    throw new Error(`PORT must be an integer between 1 and 65535, got: ${raw}`);
+  }
+
   const port = Number.parseInt(raw, 10);
 
-  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+  if (port < 1 || port > 65535) {
     throw new Error(`PORT must be an integer between 1 and 65535, got: ${raw}`);
   }
 
