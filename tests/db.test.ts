@@ -27,7 +27,9 @@ beforeAll(async () => {
 }, 30000);
 
 afterAll(async () => {
-  await client.close();
+  if (client) {
+    await client.close();
+  }
 });
 
 describe('catalog database', () => {

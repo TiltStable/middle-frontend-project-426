@@ -14,7 +14,10 @@ type Db = NodePgDatabase<typeof schema> | PgliteDatabase<typeof schema>;
 // Seed references are validated before insert: a typo in the data files
 // fails loudly instead of inserting a NULL foreign key.
 export async function runSeed(db: Db): Promise<void> {
-  await db.insert(schema.categories).values(seedCategories).onConflictDoNothing();
+  await db
+    .insert(schema.categories)
+    .values(seedCategories)
+    .onConflictDoNothing({ target: schema.categories.slug });
 
   const categoryRows = await db
     .select({ id: schema.categories.id, slug: schema.categories.slug })
@@ -39,7 +42,10 @@ export async function runSeed(db: Db): Promise<void> {
       specs: product.specs,
     };
   });
-  await db.insert(schema.products).values(productRows).onConflictDoNothing();
+  await db
+    .insert(schema.products)
+    .values(productRows)
+    .onConflictDoNothing({ target: schema.products.slug });
 
   const storedProducts = await db
     .select({
@@ -68,7 +74,10 @@ export async function runSeed(db: Db): Promise<void> {
       productId: product.id,
     };
   });
-  await db.insert(schema.promoBlocks).values(promoRows).onConflictDoNothing();
+  await db
+    .insert(schema.promoBlocks)
+    .values(promoRows)
+    .onConflictDoNothing({ target: schema.promoBlocks.title });
 
   const [categoryCount] = await db.select({ value: count() }).from(schema.categories);
   const [productCount] = await db.select({ value: count() }).from(schema.products);
