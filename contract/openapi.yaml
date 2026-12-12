@@ -73,3 +73,22 @@ components:
           type: string
         detail:
           type: string
+    ValidationErrorProblem:
+      type: object
+      required:
+        - status
+        - type
+        - title
+      properties:
+        status:
+          type: number
+          enum:
+            - 400
+        type:
+          type: string
+          enum:
+            - /problems/validation-error
+        title:
+          type: string
+        detail:
+          type: string

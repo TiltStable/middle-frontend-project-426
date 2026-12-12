@@ -24,6 +24,14 @@ model ProblemFields {
 }
 
 @error
+model ValidationErrorProblem {
+  @statusCode statusCode: 400;
+  status: 400;
+  type: "/problems/validation-error";
+  ...ProblemFields;
+}
+
+@error
 model NotFoundProblem {
   @statusCode statusCode: 404;
   status: 404;

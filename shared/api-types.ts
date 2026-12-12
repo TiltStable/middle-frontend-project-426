@@ -48,6 +48,14 @@ export interface components {
             title: string;
             detail?: string;
         };
+        ValidationErrorProblem: {
+            /** @enum {number} */
+            status: 400;
+            /** @enum {string} */
+            type: "/problems/validation-error";
+            title: string;
+            detail?: string;
+        };
     };
     responses: never;
     parameters: never;
