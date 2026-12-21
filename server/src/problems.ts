@@ -6,6 +6,9 @@ const PROBLEM_TYPES = {
   validationError: '/problems/validation-error',
   notFound: '/problems/not-found',
   internalError: '/problems/internal-error',
+  emailTaken: '/problems/email-taken',
+  invalidCredentials: '/problems/invalid-credentials',
+  unauthorized: '/problems/unauthorized',
 } as const;
 
 export type ProblemType = (typeof PROBLEM_TYPES)[keyof typeof PROBLEM_TYPES];
@@ -35,6 +38,15 @@ export class HttpProblem extends Error {
 export const notFoundProblem = (): HttpProblem =>
   new HttpProblem(404, PROBLEM_TYPES.notFound, 'Resource not found');
 
+export const emailTakenProblem = (): HttpProblem =>
+  new HttpProblem(409, PROBLEM_TYPES.emailTaken, 'Email is already registered');
+
+export const invalidCredentialsProblem = (): HttpProblem =>
+  new HttpProblem(401, PROBLEM_TYPES.invalidCredentials, 'Invalid email or password');
+
+export const unauthorizedProblem = (): HttpProblem =>
+  new HttpProblem(401, PROBLEM_TYPES.unauthorized, 'Authentication required');
+
 // Framework-raised 4xx responses (malformed JSON, wrong content type) have no
 // dictionary type of their own: the contract assigns them validation-error.
 // 5xx stays for genuinely unexpected failures and never leaks details.
@@ -60,16 +72,22 @@ export const registerErrorHandler = (app: FastifyInstance): void => {
       return;
     }
 
-    const message = error instanceof Error ? error.message : 'Validation failed';
-    // Deferred decision (see project MEMORY.md): the echo of error.message is
-    // trusted only while every 4xx source is Fastify itself. Once auth/database
-    // land, switch to a whitelist: full message for framework validation
-    // errors, fixed title for anything else.
+    // Whitelist (the deferred decision from the skeleton phase, applied now
+    // that auth exists): the raw message is echoed only for Fastify's own
+    // framework errors — schema validation errors carry error.validation,
+    // parser errors carry FST_ERR_* codes. Anything else 4xx keeps a fixed
+    // title so implementation details can never leak to clients.
+    const errorCode = (error as { code?: string }).code ?? '';
+    const isFrameworkValidation =
+      Array.isArray((error as { validation?: unknown }).validation) ||
+      errorCode.startsWith('FST_ERR');
+    const message = isFrameworkValidation && error instanceof Error ? error.message : '';
+    const title = message || 'Validation failed';
     request.log.warn({ err: error }, 'client error');
     void reply.code(status).send({
       status,
       type: PROBLEM_TYPES.validationError,
-      title: message || 'Validation failed',
+      title,
     });
   });
 };

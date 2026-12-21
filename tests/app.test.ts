@@ -1,27 +1,26 @@
-import { mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { tmpdir } from 'node:os';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
 import { createApp } from '../server/src/app.js';
 import { readPort } from '../server/src/env.js';
-
-function makePublicDir(): string {
-  const publicDir = mkdtempSync(join(tmpdir(), 'bp426-public-'));
-  writeFileSync(join(publicDir, 'index.html'), '<!doctype html><html><body>spa-root</body></html>');
-  return publicDir;
-}
+import { makePublicDir, makeTestDb } from './helpers.js';
 
 describe('app skeleton', () => {
   let app: Awaited<ReturnType<typeof createApp>>;
+  let client: Awaited<ReturnType<typeof makeTestDb>>['client'];
 
-  beforeAll(() => {
-    app = createApp({ publicDir: makePublicDir(), logger: false });
-  });
+  beforeAll(async () => {
+    const testDb = await makeTestDb();
+    client = testDb.client;
+    app = createApp({ db: testDb.db, publicDir: makePublicDir(), logger: false });
+  }, 30000);
 
   afterAll(async () => {
     await app.close();
-  });
+    await client.close();
+  }, 30000);
 
   it('GET /api/health returns 200 {"status":"ok"}', async () => {
     const res = await app.inject({ method: 'GET', url: '/api/health' });
@@ -49,19 +48,23 @@ describe('app skeleton', () => {
   });
 });
 
-describe('error handler 500 branch', () => {
+describe('error handler branches', () => {
   let app: Awaited<ReturnType<typeof createApp>>;
+  let client: Awaited<ReturnType<typeof makeTestDb>>['client'];
 
-  beforeAll(() => {
-    app = createApp({ publicDir: makePublicDir(), logger: false });
+  beforeAll(async () => {
+    const testDb = await makeTestDb();
+    client = testDb.client;
+    app = createApp({ db: testDb.db, publicDir: makePublicDir(), logger: false });
     app.get('/api/boom', async () => {
       throw new Error('kaboom: secret internal detail');
     });
-  });
+  }, 30000);
 
   afterAll(async () => {
     await app.close();
-  });
+    await client.close();
+  }, 30000);
 
   it('unexpected route errors answer a generic 500 problem without leaking details', async () => {
     const res = await app.inject({ method: 'GET', url: '/api/boom' });
@@ -73,11 +76,41 @@ describe('error handler 500 branch', () => {
     expect(body.title).toBe('Internal Server Error');
     expect(JSON.stringify(body)).not.toContain('kaboom');
   });
+
+  it('framework JSON parser errors keep the full message in the problem title', async () => {
+    // Malformed JSON is Fastify's own parser error: the whitelist echoes its
+    // message instead of the fixed fallback title.
+    const malformed = await app.inject({
+      method: 'POST',
+      url: '/api/users',
+      headers: { 'content-type': 'application/json' },
+      payload: '{not json',
+    });
+    expect(malformed.statusCode).toBe(400);
+    expect(malformed.json().type).toBe('/problems/validation-error');
+    // The wording may change between Fastify minors, so the test pins the
+    // whitelist behavior, not the vendor text: echoed, not the fixed title.
+    expect(malformed.json().title).not.toBe('Validation failed');
+    expect(malformed.json().title.length).toBeGreaterThan(0);
+  });
 });
 
 describe('loud guards', () => {
+  let db: Awaited<ReturnType<typeof makeTestDb>>['db'];
+  let client: Awaited<ReturnType<typeof makeTestDb>>['client'];
+
+  beforeAll(async () => {
+    const testDb = await makeTestDb();
+    db = testDb.db;
+    client = testDb.client;
+  }, 30000);
+
+  afterAll(async () => {
+    await client.close();
+  }, 30000);
+
   it('createApp fails fast when the public directory does not exist', () => {
-    expect(() => createApp({ publicDir: join(tmpdir(), 'bp426-no-such-dir') })).toThrow(
+    expect(() => createApp({ db, publicDir: join(tmpdir(), 'bp426-no-such-dir') })).toThrow(
       /Run "npm run build" first/,
     );
   });

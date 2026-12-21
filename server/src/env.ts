@@ -52,3 +52,26 @@ export function readDatabaseUrl(): string {
 
   return value;
 }
+
+// Session lifetime in days; the deployment tunes it through the environment.
+// Malformed values fail loudly instead of silently shortening or extending
+// every session.
+export function readSessionTtlDays(defaultDays = 7): number {
+  const raw = process.env.SESSION_TTL_DAYS;
+
+  if (raw === undefined || raw === '') {
+    return defaultDays;
+  }
+
+  if (!/^\d+$/.test(raw.trim())) {
+    throw new Error(`SESSION_TTL_DAYS must be a positive integer, got: ${raw}`);
+  }
+
+  const days = Number.parseInt(raw, 10);
+
+  if (days < 1 || days > 365) {
+    throw new Error(`SESSION_TTL_DAYS must be between 1 and 365, got: ${raw}`);
+  }
+
+  return days;
+}

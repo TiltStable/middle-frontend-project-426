@@ -1,13 +1,12 @@
 import { count } from 'drizzle-orm';
-import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import type { PgliteDatabase } from 'drizzle-orm/pglite';
+import type { AppDb } from './types.js';
 
 import * as schema from './schema.js';
 import { seedCategories } from './seed-data/categories.js';
 import { seedProducts } from './seed-data/products.js';
 import { seedPromos } from './seed-data/promos.js';
 
-type Db = NodePgDatabase<typeof schema> | PgliteDatabase<typeof schema>;
+type Db = AppDb;
 
 // Idempotent catalog seed: ON CONFLICT DO NOTHING on the slug/title unique
 // keys, so re-running on every deploy or cold start never duplicates rows.

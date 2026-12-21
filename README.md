@@ -98,6 +98,21 @@ docker build -t bp426 .
 docker run --rm -e PORT=8081 -e DATABASE_URL=postgres://postgres:postgres@host.docker.internal:5434/pcparts -p 8081:8081 bp426
 ```
 
+## Аутентификация
+
+- Учётная запись и покупатель — одна сущность; отдельного «клиента» нет
+- Пароли хранятся только как scrypt-строки `scrypt:N:r:p:salt:hash` (соль 16 байт,
+  N=16384, verification fail-closed)
+- Сессии серверные: cookie `sid` (HttpOnly, Secure, SameSite=Lax) несёт
+  непрозрачный 256-битный токен, источник истины — таблица `sessions`;
+  выход удаляет запись сессии на сервере. TTL настраивается `SESSION_TTL_DAYS`
+  (по умолчанию 7)
+- Email нормализуется (trim + lowercase) до валидации; «email занят» и
+  «неверный пароль» — бизнес-ошибки в формате problem-details из контракта
+- `/account` закрыт от неавторизованных: редирект на `/signin` по прямому адресу
+- data-testid: `nav-signup`, `nav-signin`, `nav-signout`, `nav-account`,
+  `auth-email`, `auth-password`, `auth-submit`, `auth-error`
+
 ---
 
 <details>
