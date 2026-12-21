@@ -73,6 +73,16 @@ model ProductPage {
   meta: PageMeta;
 }
 
+// A promo block is stored content, not markup: retargeting the shop's
+// highlight is a data edit, never a frontend rebuild. The product rides
+// inside the block so the home page needs a single request.
+model Promo {
+  id: string;
+  title: string;
+  text: string;
+  product: Product;
+}
+
 // ─── Problem Details (RFC 9457) ──────────────────────────────────────────────
 // The `type` values are the closed dictionary the frontend keys user-facing
 // text on: a new case starts with a contract edit, not a code change. The
@@ -163,6 +173,11 @@ interface Me {
 @route("/api/categories")
 interface Categories {
   @get list(): Category[];
+}
+
+@route("/api/promos")
+interface Promos {
+  @get list(): Promo[];
 }
 
 // The catalog filters are part of the contract: the schema validates them,

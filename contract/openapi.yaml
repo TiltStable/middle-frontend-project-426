@@ -91,6 +91,19 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/NotFoundProblem'
+  /api/promos:
+    get:
+      operationId: Promos_list
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Promo'
   /api/session:
     post:
       operationId: Session_login
@@ -415,6 +428,22 @@ components:
             $ref: '#/components/schemas/Product'
         meta:
           $ref: '#/components/schemas/PageMeta'
+    Promo:
+      type: object
+      required:
+        - id
+        - title
+        - text
+        - product
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        text:
+          type: string
+        product:
+          $ref: '#/components/schemas/Product'
     UnauthorizedProblem:
       type: object
       required:

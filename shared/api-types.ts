@@ -84,6 +84,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/promos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Promos_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/session": {
         parameters: {
             query?: never;
@@ -205,6 +221,12 @@ export interface components {
         ProductPage: {
             items: components["schemas"]["Product"][];
             meta: components["schemas"]["PageMeta"];
+        };
+        Promo: {
+            id: string;
+            title: string;
+            text: string;
+            product: components["schemas"]["Product"];
         };
         UnauthorizedProblem: {
             /** @enum {number} */
@@ -376,6 +398,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NotFoundProblem"];
+                };
+            };
+        };
+    };
+    Promos_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The request has succeeded. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Promo"][];
                 };
             };
         };
