@@ -1,13 +1,20 @@
 name: deploy
 
+# Only a green main reaches production: this workflow fires after the ci
+# workflow completes and is skipped unless that run succeeded.
 on:
-  push:
+  workflow_run:
+    workflows:
+      - ci
+    types:
+      - completed
     branches:
       - main
   workflow_dispatch:
 
 jobs:
   deploy:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - name: Trigger Render deploy
