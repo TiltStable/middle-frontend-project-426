@@ -9,6 +9,8 @@ const PROBLEM_TYPES = {
   emailTaken: '/problems/email-taken',
   invalidCredentials: '/problems/invalid-credentials',
   unauthorized: '/problems/unauthorized',
+  addressRequired: '/problems/address-required',
+  unavailableItems: '/problems/unavailable-items',
 } as const;
 
 export type ProblemType = (typeof PROBLEM_TYPES)[keyof typeof PROBLEM_TYPES];
@@ -18,17 +20,23 @@ export interface Problem {
   type: string;
   title: string;
   detail?: string;
+  unavailableProductIds?: string[];
 }
 
 // A route-level error carrying its Problem Details payload. instanceof
 // routing in the error handler keeps routes declarative: throw and go.
-// extra is narrowed to detail so status/type always come from the factory
-// arguments: the body must never disagree with the HTTP status code.
+// extra is narrowed so status/type always come from the factory arguments:
+// the body must never disagree with the HTTP status code.
 export class HttpProblem extends Error {
   readonly statusCode: number;
   readonly problem: Problem;
 
-  constructor(status: number, type: ProblemType, title: string, extra: { detail?: string } = {}) {
+  constructor(
+    status: number,
+    type: ProblemType,
+    title: string,
+    extra: { detail?: string; unavailableProductIds?: string[] } = {},
+  ) {
     super(title);
     this.statusCode = status;
     this.problem = { status, type, title, ...extra };
@@ -46,6 +54,20 @@ export const invalidCredentialsProblem = (): HttpProblem =>
 
 export const unauthorizedProblem = (): HttpProblem =>
   new HttpProblem(401, PROBLEM_TYPES.unauthorized, 'Authentication required');
+
+export const addressRequiredProblem = (): HttpProblem =>
+  new HttpProblem(400, PROBLEM_TYPES.addressRequired, 'Delivery address is required');
+
+export const unavailableItemsProblem = (unavailableProductIds: string[]): HttpProblem =>
+  new HttpProblem(400, PROBLEM_TYPES.unavailableItems, 'Some products are unavailable', {
+    unavailableProductIds,
+  });
+
+// Schema-validation failures with a specific reason (a merged cart quantity
+// outside 1..99, for example) answer with the echoed detail instead of the
+// generic title.
+export const validationProblem = (detail: string): HttpProblem =>
+  new HttpProblem(400, PROBLEM_TYPES.validationError, 'Validation failed', { detail });
 
 // Framework-raised 4xx responses (malformed JSON, wrong content type) have no
 // dictionary type of their own: the contract assigns them validation-error.

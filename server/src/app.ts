@@ -11,6 +11,7 @@ import { notFoundProblem, registerErrorHandler } from './problems.js';
 import { contractSchemas } from './schemas.js';
 import { registerAuthRoutes } from './routes/auth.js';
 import { registerCatalogRoutes } from './routes/catalog.js';
+import { registerOrdersRoutes } from './routes/orders.js';
 
 // The app is assembled by a factory, not at module level: tests can build it
 // on PGlite with a stub public directory, the production server passes the
@@ -59,6 +60,7 @@ export function createApp(options: AppOptions) {
   registerErrorHandler(app);
   registerAuthRoutes(app, db, sessionTtlMs);
   registerCatalogRoutes(app, db);
+  registerOrdersRoutes(app, db, sessionTtlMs);
 
   // Runs after neither the route tree nor the static plugin matched: a
   // non-API path is a deep link into the SPA, an API path is a contract
