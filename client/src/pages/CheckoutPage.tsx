@@ -1,18 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import {
-  Alert,
-  Button,
-  Center,
-  Group,
-  Loader,
-  Paper,
-  Radio,
-  Stack,
-  Text,
-  TextInput,
-  Title,
-} from '@mantine/core';
+import { Alert, Button, Center, Loader, Paper, Stack, Text, TextInput, Title } from '@mantine/core';
 import { useMutation } from '@tanstack/react-query';
 import { Navigate, useNavigate } from 'react-router';
 
@@ -132,17 +120,20 @@ export default function CheckoutPage() {
         <Paper withBorder p="md" radius="md" mt="md">
           <Stack gap="sm">
             <Text fw={600}>Получение</Text>
-            <Radio.Group
-              label="Способ получения"
-              data-testid="checkout-method"
-              value={method}
-              onChange={(value: string) => setMethod(value)}
-            >
-              <Group mt="xs">
-                <Radio value="delivery" label="Доставка" />
-                <Radio value="pickup" label="Самовывоз" />
-              </Group>
-            </Radio.Group>
+            {/* A native select: its values are the API method names, so the
+                choice is driven by value, not by display text. */}
+            <Text component="label" fw={500} size="sm" style={{ display: 'block' }}>
+              Способ получения
+              <select
+                data-testid="checkout-method"
+                value={method}
+                onChange={(event) => setMethod(event.currentTarget.value)}
+                style={{ display: 'block', width: '100%', marginTop: 8, padding: '8px 12px' }}
+              >
+                <option value="delivery">Доставка</option>
+                <option value="pickup">Самовывоз</option>
+              </select>
+            </Text>
             <TextInput
               label="Имя получателя"
               data-testid="checkout-name"

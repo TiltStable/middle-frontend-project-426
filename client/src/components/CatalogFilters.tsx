@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
-import { Button, Checkbox, NumberInput, Select, Stack, Text, TextInput } from '@mantine/core';
+import { Button, Checkbox, NumberInput, Stack, Text, TextInput } from '@mantine/core';
 
 import { inputValue } from '../api/client';
 import type { Category } from '../api/catalog';
@@ -110,25 +110,31 @@ export default function CatalogFilters({ committed, categories, onCommit }: Cata
     commitNow({ category: null, q: null, priceMin: null, priceMax: null, available: null });
   };
 
-  const categoryData = [
-    { value: '', label: 'Все категории' },
-    ...categories.map((categoryItem) => ({ value: categoryItem.slug, label: categoryItem.name })),
-  ];
-
+  // A native select: the value doubles as the URL parameter, and native
+  // options keep the control testable with plain selectOption semantics.
   return (
     <Stack gap="md" data-testid="catalog-filters">
       <Text fw={600}>Фильтры</Text>
-      <Select
-        label="Категория"
-        data-testid="filter-category"
-        value={category}
-        data={categoryData}
-        onChange={(value) => {
-          const next = value ?? '';
-          setCategory(next);
-          commitNow({ category: next === '' ? null : next });
-        }}
-      />
+      <Text component="label" fw={500} size="sm" style={{ display: 'block' }}>
+        Категория
+        <select
+          data-testid="filter-category"
+          value={category}
+          onChange={(event) => {
+            const next = event.currentTarget.value;
+            setCategory(next);
+            commitNow({ category: next === '' ? null : next });
+          }}
+          style={{ display: 'block', width: '100%', marginTop: 8, padding: '8px 12px' }}
+        >
+          <option value="">Все категории</option>
+          {categories.map((categoryItem) => (
+            <option key={categoryItem.slug} value={categoryItem.slug}>
+              {categoryItem.name}
+            </option>
+          ))}
+        </select>
+      </Text>
       <TextInput
         label="Поиск по названию"
         placeholder="например, ryzen"
