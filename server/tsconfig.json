@@ -11,9 +11,9 @@
     "skipLibCheck": true,
     "noEmit": false,
     "outDir": "../dist-server",
-    "rootDir": "src",
+    "rootDir": "..",
     "sourceMap": false,
     "types": ["node"]
   },
-  "include": ["src"]
+  "include": ["src", "../shared/schemas"]
 }

@@ -30,4 +30,4 @@ COPY --from=build /app/dist-server ./dist-server
 COPY --from=build /app/drizzle ./drizzle
 
 EXPOSE 8080
-CMD ["node", "dist-server/server.js"]
+CMD ["node", "dist-server/server/src/server.js"]

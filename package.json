@@ -7,14 +7,17 @@
     "node": ">=22"
   },
   "dependencies": {
+    "@fastify/cookie": "^11.1.6",
     "@fastify/static": "^11.0.0",
     "@mantine/core": "8.3.18",
     "@mantine/hooks": "8.3.18",
+    "@tanstack/react-query": "^5.108.9",
     "drizzle-orm": "^0.45.4",
     "fastify": "^5.12.9",
     "pg": "^8.23.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "react-router": "^7.18.8"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.3",
@@ -44,7 +47,7 @@
     "typecheck": "tsc -p client/tsconfig.json --noEmit && tsc -p server/tsconfig.json --noEmit && tsc -p tsconfig.node.json --noEmit",
     "build": "npm run typecheck && npm run build:server && vite build",
     "build:server": "tsc -p server/tsconfig.json",
-    "start": "node dist-server/server.js",
+    "start": "node dist-server/server/src/server.js",
     "db:generate": "drizzle-kit generate",
     "lint": "oxlint --deny-warnings client/src server/src tests e2e playwright.config.ts && oxfmt --check client/src server/src tests e2e playwright.config.ts",
     "test": "vitest run",
