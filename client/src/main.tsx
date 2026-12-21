@@ -11,6 +11,8 @@ import { Navigate, RouterProvider, createBrowserRouter } from 'react-router';
 import Layout from './components/Layout';
 import AccountPage from './pages/AccountPage';
 import CatalogPage from './pages/CatalogPage';
+import HomePage from './pages/HomePage';
+import ProductPage from './pages/ProductPage';
 import SignInPage from './pages/SignInPage';
 import SignUpPage from './pages/SignUpPage';
 
@@ -29,10 +31,9 @@ const router = createBrowserRouter([
   {
     element: <Layout />,
     children: [
-      // The home page with promo blocks arrives with its own step; for now
-      // the catalog is the storefront.
-      { path: '/', element: <Navigate to="/catalog" replace /> },
+      { path: '/', element: <HomePage /> },
       { path: '/catalog', element: <CatalogPage /> },
+      { path: '/products/:productId', element: <ProductPage /> },
       { path: '/signup', element: <SignUpPage /> },
       { path: '/signin', element: <SignInPage /> },
       { path: '/account', element: <AccountPage /> },

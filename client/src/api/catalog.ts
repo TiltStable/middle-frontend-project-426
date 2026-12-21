@@ -4,6 +4,11 @@ import { request } from './client';
 
 export type Category = components['schemas']['Category'];
 type ProductPage = components['schemas']['ProductPage'];
+type Product = components['schemas']['Product'];
+
+export async function fetchProduct(productId: string, signal?: AbortSignal): Promise<Product> {
+  return request<Product>(`/api/products/${productId}`, { signal });
+}
 
 export interface ProductFilters {
   category?: string;

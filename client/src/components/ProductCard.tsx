@@ -52,8 +52,8 @@ export default function ProductCard({ product }: ProductCardProps) {
   );
 }
 
-// The card name is the link to the product page (the page itself arrives
-// with its own step; the SPA wildcard sends early clickers back home).
+// The card name is the link to the product page — the same page the promo
+// blocks on the home page link to.
 function AnchorHref({ product }: { product: Product }) {
   return (
     <Text
