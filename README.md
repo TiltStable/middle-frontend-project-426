@@ -33,7 +33,14 @@
 - TypeScript везде: React 19 + Vite + Mantine 8 на клиенте, Fastify 5 + Drizzle ORM на сервере
 - PostgreSQL (локально — docker compose, в проде — managed-база по DATABASE_URL)
 - Контракт API: TypeSpec → OpenAPI (см. `contract/`); образ приложения — Docker (multi-stage)
-- Тесты: vitest (сервер + база на PGlite), Playwright (браузер, по мере роста проекта)
+- Тесты: vitest (сервер + база на PGlite), Playwright (браузер, e2e в `e2e/`)
+
+## CI
+
+Workflow `ci` (`.github/workflows/ci.yml`) на каждый пуш и pull request:
+установка → линт → vitest → сборка → запуск собранного приложения с PostgreSQL
+(сервис-контейнер), ожидание готовности по `/api/health` и прогон браузерных
+тестов Playwright. Адрес приложения приходит через `APP_URL` и не зашит в тесты.
 
 ## Установка
 
@@ -64,6 +71,13 @@ npm run dev:client   # Vite dev-сервер на http://localhost:5173 (про�
 make lint
 make typecheck
 make test
+
+# Браузерные тесты (Playwright): сначала собрать и запустить приложение,
+# затем передать его адрес через переменную окружения APP_URL
+make build
+make start                            # останавливается по Ctrl+C
+APP_URL=http://localhost:8080 make test:e2e   # в отдельном терминале (Git Bash/WSL)
+# В PowerShell: $env:APP_URL='http://localhost:8080'; npm run test:e2e
 
 # Контракт API: contract/main.tsp -> contract/openapi.yaml -> shared/api-types.ts
 make contract
