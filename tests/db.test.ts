@@ -42,7 +42,7 @@ describe('catalog database', () => {
     const [promoCount] = await db.select({ value: count() }).from(schema.promoBlocks);
 
     expect(categoryCount.value).toBe(9);
-    expect(productCount.value).toBe(48);
+    expect(productCount.value).toBe(51);
     expect(promoCount.value).toBe(3);
   });
 

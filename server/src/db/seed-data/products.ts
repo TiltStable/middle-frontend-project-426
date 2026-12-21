@@ -526,4 +526,36 @@ export const seedProducts: ProductSeed[] = [
     available: true,
     specs: { type: 'гарнитура', connection: 'USB, 3.5 мм', feature: '7.1 surround, 120° микрофон' },
   },
+
+  // ─── Дополнительные позиции (≥50 товаров в каталоге) ──────────────────────
+  {
+    slug: 'be-quiet-pure-power-12-750w',
+    name: 'be quiet! Pure Power 12 M 750W',
+    description: 'Модульный блок питания 80 Plus Gold с тихой работой под любой нагрузкой',
+    price: 10990,
+    categorySlug: 'bloki-pitaniya',
+    imageUrl: img('bloki-pitaniya'),
+    available: true,
+    specs: { power: '750 Вт', certificate: '80 Plus Gold', formFactor: 'ATX 3.0' },
+  },
+  {
+    slug: 'kingston-nv2-1tb',
+    name: 'Kingston NV2 1 ТБ',
+    description: 'Бюджетный NVMe-накопитель PCIe 4.0 без изображения в карточке',
+    price: 5990,
+    categorySlug: 'nakopiteli',
+    imageUrl: null,
+    available: true,
+    specs: { type: 'NVMe SSD', capacity: '1 ТБ', interface: 'PCIe 4.0 x4' },
+  },
+  {
+    slug: 'fractal-design-pop-air',
+    name: 'Fractal Design Pop Air',
+    description: 'Корпус ATX с сетчатой передней панелью и двумя вентиляторами в комплекте',
+    price: 6490,
+    categorySlug: 'korpusa',
+    imageUrl: img('korpusa'),
+    available: true,
+    specs: { formFactor: 'ATX', color: 'черный', fans: '2× 120 мм' },
+  },
 ];

@@ -8,10 +8,13 @@ import { migrate } from 'drizzle-orm/pglite/migrator';
 import { PGlite } from '@electric-sql/pglite';
 
 import * as schema from '../server/src/db/schema.js';
+import { runSeed } from '../server/src/db/seed.js';
 
 // The tests run the same committed SQL migrations on an in-process Postgres
-// (PGlite). hookTimeout on the suites must give the embedded instance time
-// to boot (the lesson of the store backend project).
+// (PGlite), then the same idempotent seed the production bootstrap applies:
+// migrate → seed mirrors the startup sequence. hookTimeout on the suites
+// must give the embedded instance time to boot (the lesson of the store
+// backend project).
 export const migrationsFolder = resolve(process.cwd(), 'drizzle');
 
 export interface TestDb {
@@ -23,6 +26,7 @@ export async function makeTestDb(): Promise<TestDb> {
   const client = new PGlite();
   const db = drizzle(client, { schema });
   await migrate(db, { migrationsFolder });
+  await runSeed(db);
   return { client, db };
 }
 

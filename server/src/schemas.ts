@@ -13,6 +13,7 @@ import { with$id as problemFieldsWithId } from '../../shared/schemas/components/
 import { with$id as unauthorizedWithId } from '../../shared/schemas/components/schemas/UnauthorizedProblem.js';
 import { with$id as userWithId } from '../../shared/schemas/components/schemas/User.js';
 import { with$id as validationErrorWithId } from '../../shared/schemas/components/schemas/ValidationErrorProblem.js';
+import { with$id as productsFilterWithId } from '../../shared/schemas/queryStrings.js';
 
 export const contractSchemas = [
   credentialsWithId,
@@ -26,4 +27,5 @@ export const contractSchemas = [
   validationErrorWithId,
   internalErrorWithId,
   problemFieldsWithId,
+  productsFilterWithId,
 ];
