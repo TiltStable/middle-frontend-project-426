@@ -83,6 +83,50 @@ model Promo {
   product: Product;
 }
 
+// Cart line: the client sends only the id and the quantity — the server
+// looks up current prices itself and never trusts client-side money.
+model CartItem {
+  productId: string;
+  @minValue(1)
+  @maxValue(99)
+  quantity: int32;
+}
+
+// The shop works in one city: the address is a single line and is required
+// only for delivery (pickup has a single fixed point).
+model ShippingDetails {
+  method: string;
+  recipientName: string;
+  phone: string;
+  address?: string;
+}
+
+// Snapshot line: name and price are copied at purchase time, so an old
+// order stays readable even if the product later changes or disappears
+// from the catalog.
+model OrderItem {
+  productId: string;
+  productName: string;
+  priceAtPurchase: Money;
+  quantity: int32;
+}
+
+// Immutable purchase history: paid at creation, no status changes.
+model Order {
+  id: string;
+  status: "paid";
+  items: OrderItem[];
+  shipping: ShippingDetails;
+  total: Money;
+  createdAt: utcDateTime;
+}
+
+model CreateOrderRequest {
+  @minItems(1)
+  items: CartItem[];
+  shipping: ShippingDetails;
+}
+
 // ─── Problem Details (RFC 9457) ──────────────────────────────────────────────
 // The `type` values are the closed dictionary the frontend keys user-facing
 // text on: a new case starts with a contract edit, not a code change. The
@@ -139,6 +183,25 @@ model UnauthorizedProblem {
   status: 401;
   type: "/problems/unauthorized";
   ...ProblemFields;
+}
+
+@error
+model AddressRequiredProblem {
+  @statusCode statusCode: 400;
+  status: 400;
+  type: "/problems/address-required";
+  ...ProblemFields;
+}
+
+@error
+model UnavailableItemsProblem {
+  @statusCode statusCode: 400;
+  status: 400;
+  type: "/problems/unavailable-items";
+  ...ProblemFields;
+  // Raw ids from the request (missing, non-numeric, unavailable) in the
+  // order they were merged.
+  unavailableProductIds: string[];
 }
 
 // ─── Operations ──────────────────────────────────────────────────────────────
@@ -204,4 +267,20 @@ interface Products {
 @route("/api/products/{productId}")
 interface ProductById {
   @get get(@path productId: string): Product | NotFoundProblem;
+}
+
+@route("/api/orders")
+interface Orders {
+  // The cart turns into an order: the server looks the products up, checks
+  // availability, computes the total from current prices and rejects the
+  // whole order if anything is unavailable.
+  @post create(@body body: CreateOrderRequest): { @statusCode statusCode: 201; ...Order }
+    | UnauthorizedProblem | ValidationErrorProblem | AddressRequiredProblem
+    | UnavailableItemsProblem;
+  @get list(): Order[] | UnauthorizedProblem;
+}
+
+@route("/api/orders/{orderId}")
+interface OrderById {
+  @get get(@path orderId: string): Order | NotFoundProblem | UnauthorizedProblem;
 }
