@@ -9,6 +9,15 @@ namespace PcPartsStoreApi;
 // Identifiers are strings toward the client even if the database uses numbers;
 // money is integer RUB; createdAt is UTC ISO 8601.
 
+// Prices are whole rubles without kopecks: fractional money eventually
+// produces rounding errors in the order total, so the contract has no
+// fractional amounts at all.
+@example(#{ amount: 59990, currency: "RUB" })
+model Money {
+  amount: int32;
+  currency: "RUB";
+}
+
 model HealthResponse {
   status: "ok";
 }

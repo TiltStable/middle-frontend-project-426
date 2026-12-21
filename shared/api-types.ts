@@ -36,6 +36,18 @@ export interface components {
             title: string;
             detail?: string;
         };
+        /**
+         * @example {
+         *       "amount": 59990,
+         *       "currency": "RUB"
+         *     }
+         */
+        Money: {
+            /** Format: int32 */
+            amount: number;
+            /** @enum {string} */
+            currency: "RUB";
+        };
         NotFoundProblem: {
             /** @enum {number} */
             status: 404;
