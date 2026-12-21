@@ -115,5 +115,17 @@ export function useCartMutations() {
     return writeCart(queryClient, next);
   };
 
-  return { add, setQuantity, remove };
+  // Empties the cart after a successful checkout: storage and cache go
+  // back to the valid empty state together. A refused write still clears
+  // the cache: the order is committed server-side, so showing the ordered
+  // items as still-in-cart would invite a duplicate purchase.
+  const clear = (): boolean => {
+    const persisted = writeCart(queryClient, []);
+    if (!persisted) {
+      queryClient.setQueryData(['cart'], []);
+    }
+    return persisted;
+  };
+
+  return { add, setQuantity, remove, clear };
 }

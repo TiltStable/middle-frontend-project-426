@@ -8,6 +8,7 @@ export interface ProblemBody {
   type: string;
   title: string;
   detail?: string;
+  unavailableProductIds?: string[];
 }
 
 export class ApiError extends Error {

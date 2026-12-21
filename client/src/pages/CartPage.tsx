@@ -182,9 +182,7 @@ export default function CartPage() {
         </Text>
       </Group>
       <Group justify="flex-end" mt="md">
-        {/* Checkout arrives with its own course step: the button is a stub
-            until then and cannot navigate anywhere. */}
-        <Button data-testid="cart-checkout" disabled>
+        <Button component={Link} to="/checkout" data-testid="cart-checkout">
           Оформить заказ
         </Button>
       </Group>

@@ -12,7 +12,9 @@ import Layout from './components/Layout';
 import AccountPage from './pages/AccountPage';
 import CartPage from './pages/CartPage';
 import CatalogPage from './pages/CatalogPage';
+import CheckoutPage from './pages/CheckoutPage';
 import HomePage from './pages/HomePage';
+import OrderSuccessPage from './pages/OrderSuccessPage';
 import ProductPage from './pages/ProductPage';
 import SignInPage from './pages/SignInPage';
 import SignUpPage from './pages/SignUpPage';
@@ -36,6 +38,8 @@ const router = createBrowserRouter([
       { path: '/catalog', element: <CatalogPage /> },
       { path: '/products/:productId', element: <ProductPage /> },
       { path: '/cart', element: <CartPage /> },
+      { path: '/checkout', element: <CheckoutPage /> },
+      { path: '/orders/:orderId/success', element: <OrderSuccessPage /> },
       { path: '/signup', element: <SignUpPage /> },
       { path: '/signin', element: <SignInPage /> },
       { path: '/account', element: <AccountPage /> },
