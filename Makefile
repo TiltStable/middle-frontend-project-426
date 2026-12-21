@@ -1,4 +1,4 @@
-.PHONY: install setup build start lint typecheck test test:e2e contract
+.PHONY: install setup build start lint typecheck test e2e contract
 
 install:
 	npm ci
@@ -20,7 +20,7 @@ typecheck:
 test:
 	npm test -s
 
-test:e2e:
+e2e:
 	npm run test:e2e
 
 contract:

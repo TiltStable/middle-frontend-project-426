@@ -76,7 +76,7 @@ make test
 # затем передать его адрес через переменную окружения APP_URL
 make build
 make start                            # останавливается по Ctrl+C
-APP_URL=http://localhost:8080 make test:e2e   # в отдельном терминале (Git Bash/WSL)
+APP_URL=http://localhost:8080 make e2e        # в отдельном терминале (Git Bash/WSL)
 # В PowerShell: $env:APP_URL='http://localhost:8080'; npm run test:e2e
 
 # Контракт API: contract/main.tsp -> contract/openapi.yaml -> shared/api-types.ts

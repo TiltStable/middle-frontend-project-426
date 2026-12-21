@@ -7,7 +7,7 @@ const appUrl = process.env.APP_URL;
 
 if (!appUrl) {
   throw new Error(
-    'APP_URL is not set. Start the app (make start) and run: APP_URL=http://localhost:8080 make test:e2e',
+    'APP_URL is not set. Start the app (make start) and run: APP_URL=http://localhost:8080 make e2e',
   );
 }
 
