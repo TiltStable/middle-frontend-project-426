@@ -6,7 +6,7 @@ tags: []
 paths:
   /api/health:
     get:
-      operationId: health
+      operationId: Health_health
       parameters: []
       responses:
         '200':
@@ -15,8 +15,120 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HealthResponse'
+  /api/me:
+    get:
+      operationId: Me_me
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedProblem'
+  /api/session:
+    post:
+      operationId: Session_login
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorProblem'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvalidCredentialsProblem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Credentials'
+    delete:
+      operationId: Session_logout
+      parameters: []
+      responses:
+        '204':
+          description: There is no content to send for this request, but the headers may be useful.
+  /api/users:
+    post:
+      operationId: Users_signup
+      parameters: []
+      responses:
+        '201':
+          description: The request has succeeded and a new resource has been created as a result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorProblem'
+        '409':
+          description: The request conflicts with the current state of the server.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmailTakenProblem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Credentials'
 components:
   schemas:
+    Credentials:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 6
+    EmailTakenProblem:
+      type: object
+      required:
+        - status
+        - type
+        - title
+      properties:
+        status:
+          type: number
+          enum:
+            - 409
+        type:
+          type: string
+          enum:
+            - /problems/email-taken
+        title:
+          type: string
+        detail:
+          type: string
     HealthResponse:
       type: object
       required:
@@ -41,6 +153,25 @@ components:
           type: string
           enum:
             - /problems/internal-error
+        title:
+          type: string
+        detail:
+          type: string
+    InvalidCredentialsProblem:
+      type: object
+      required:
+        - status
+        - type
+        - title
+      properties:
+        status:
+          type: number
+          enum:
+            - 401
+        type:
+          type: string
+          enum:
+            - /problems/invalid-credentials
         title:
           type: string
         detail:
@@ -88,6 +219,35 @@ components:
         title:
           type: string
         detail:
+          type: string
+    UnauthorizedProblem:
+      type: object
+      required:
+        - status
+        - type
+        - title
+      properties:
+        status:
+          type: number
+          enum:
+            - 401
+        type:
+          type: string
+          enum:
+            - /problems/unauthorized
+        title:
+          type: string
+        detail:
+          type: string
+    User:
+      type: object
+      required:
+        - id
+        - email
+      properties:
+        id:
+          type: string
+        email:
           type: string
     ValidationErrorProblem:
       type: object
