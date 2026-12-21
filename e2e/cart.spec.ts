@@ -176,3 +176,14 @@ test('a hand-edited storage does not crash the cart', async ({ page }) => {
 
   await expect(page.getByTestId('cart-empty')).toBeVisible();
 });
+
+test('the cart page has no horizontal scroll at 390 px width', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto('/cart');
+  await expect(page.getByTestId('cart-empty')).toBeVisible();
+
+  const scrollWidth = await page.evaluate(() =>
+    Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
+  );
+  expect(scrollWidth).toBeLessThanOrEqual(390);
+});

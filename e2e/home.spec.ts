@@ -43,3 +43,14 @@ test('the catalog is reachable from the home page through the header link', asyn
   await expect(page.getByTestId('catalog-list')).toBeVisible();
   await expect(page.getByTestId('catalog-item').first()).toBeVisible();
 });
+
+test('the home page has no horizontal scroll at 390 px width', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto('/');
+  await expect(page.getByTestId('home-promo')).toBeVisible();
+
+  const scrollWidth = await page.evaluate(() =>
+    Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
+  );
+  expect(scrollWidth).toBeLessThanOrEqual(390);
+});
