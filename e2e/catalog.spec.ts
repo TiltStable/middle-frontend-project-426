@@ -18,8 +18,7 @@ function catalogResponse(page: Page, urlPart: RegExp): Promise<unknown> {
 }
 
 async function selectCategory(page: Page, label: string): Promise<void> {
-  await page.getByTestId('filter-category').click();
-  await page.getByRole('option', { name: label }).click();
+  await page.getByTestId('filter-category').selectOption({ label });
 }
 
 test('the catalog loads and product cards are visible', async ({ page }) => {
@@ -95,7 +94,7 @@ test('resetting the filters returns the full list and clears the controls', asyn
   const firstResponse = catalogResponse(page, /category=videokarty/);
   await selectCategory(page, 'Видеокарты');
   await firstResponse;
-  await expect(page.getByTestId('filter-category')).toHaveValue('Видеокарты');
+  await expect(page.getByTestId('filter-category')).toHaveValue('videokarty');
   const paginationTextBeforeReset = await paginationText(page);
 
   const resetResponse = catalogResponse(page, /\/api\/products$/);
@@ -103,7 +102,7 @@ test('resetting the filters returns the full list and clears the controls', asyn
   await resetResponse;
 
   await expect(page).toHaveURL(/\/catalog$/);
-  await expect(page.getByTestId('filter-category')).toHaveValue(/^(|Все категории)$/);
+  await expect(page.getByTestId('filter-category')).toHaveValue('');
   // The full catalog spans more pages than the single-category slice:
   // the pagination text changes once the reset query has landed.
   await expect.poll(async () => paginationText(page)).not.toBe(paginationTextBeforeReset);
@@ -182,7 +181,7 @@ test('a reload with an active filter restores the results and the controls', asy
   await expect(page).toHaveURL(/category=videokarty/);
   await expect(page.getByTestId('filter-search')).toHaveValue('rtx');
   await expect(page.getByTestId('filter-available')).toBeChecked();
-  await expect(page.getByTestId('filter-category')).toHaveValue('Видеокарты');
+  await expect(page.getByTestId('filter-category')).toHaveValue('videokarty');
   const namesAfter = await cardNames(page);
   expect(namesAfter).toEqual(namesBefore);
 });
@@ -207,7 +206,7 @@ test('going back after a filter change returns the previous result set', async (
 
   await expect(page).toHaveURL(/category=videokarty/);
   await expect.poll(async () => cardNames(page)).toEqual(videoCards);
-  await expect(page.getByTestId('filter-category')).toHaveValue('Видеокарты');
+  await expect(page.getByTestId('filter-category')).toHaveValue('videokarty');
 });
 
 test('a word typed without pauses sends exactly one catalog request', async ({ page }) => {

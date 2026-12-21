@@ -123,8 +123,7 @@ test('delivery requires an address, pickup does not ask for one', async ({ page 
   await expect(page.getByTestId('order-error')).toBeVisible();
 
   // Switching to pickup hides the address field and lets the order through.
-  await page.getByTestId('checkout-method').click();
-  await page.getByRole('radio', { name: 'Самовывоз' }).check();
+  await page.getByTestId('checkout-method').selectOption('pickup');
   await expect(page.getByTestId('checkout-address')).toHaveCount(0);
   await page.getByTestId('checkout-submit').click();
   await expect(page.getByTestId('order-success')).toBeVisible();
