@@ -19,6 +19,7 @@
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.3",
     "@playwright/test": "^1.66.1",
+    "@stoplight/prism-cli": "^5.15.11",
     "@types/node": "^24",
     "@types/pg": "^8",
     "@types/react": "^19.3.3",
@@ -28,6 +29,7 @@
     "@typespec/openapi3": "^1.19.0",
     "@vitejs/plugin-react": "^6.3.1",
     "drizzle-kit": "^0.31.11",
+    "openapi-ts-json-schema": "^3.0.0",
     "openapi-typescript": "^7.13.0",
     "oxfmt": "^0.82.0",
     "oxlint": "^1.97.0",
@@ -47,6 +49,8 @@
     "lint": "oxlint --deny-warnings client/src server/src tests e2e playwright.config.ts && oxfmt --check client/src server/src tests e2e playwright.config.ts",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "contract": "tsp compile contract && openapi-typescript contract/openapi.yaml -o shared/api-types.ts"
+    "contract:guard": "node -e \"const s=require('fs').readFileSync('contract/openapi.yaml','utf8'); if (/^paths:\\s*\\{\\}/m.test(s)) { console.error('contract/openapi.yaml has empty paths: the @service decorator is lost in contract/main.tsp?'); process.exit(1); }\"",
+    "contract": "tsp compile contract && npm run contract:guard && openapi-typescript contract/openapi.yaml -o shared/api-types.ts && openapi-ts-json-schema --config openapi-ts-json-schema.config.ts",
+    "mock": "prism mock contract/openapi.yaml -p 4010"
   }
 }

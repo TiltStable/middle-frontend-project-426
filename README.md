@@ -79,8 +79,19 @@ make start                            # останавливается по Ctrl
 APP_URL=http://localhost:8080 make e2e        # в отдельном терминале (Git Bash/WSL)
 # В PowerShell: $env:APP_URL='http://localhost:8080'; npm run test:e2e
 
-# Контракт API: contract/main.tsp -> contract/openapi.yaml -> shared/api-types.ts
+# Контракт API: contract/main.tsp -> contract/openapi.yaml ->
+# shared/api-types.ts (типы фронта) + shared/schemas/ (JSON-схемы валидации
+# бэка с $id). Сгенерированное руками не правят. Пайплайн проверяет, что
+# paths не пустые (потерянный @service), и падает громко.
 make contract
+# После любого падения pipeline перегоните целиком до коммита: генератор
+# стирает shared/schemas перед записью, артефакты могут остаться разногласными.
+
+# Мок-сервер API из спецификации (Prism) на http://localhost:4010 —
+# проверка спеки без бэкенда. Читает contract/openapi.yaml: после правки
+# main.tsp сначала make contract. Если mock падает с пустым «fatal» —
+# вероятно, порт 4010 занят (смотрите последнюю строку stderr).
+npm run mock
 
 # Сборка и запуск образа (контракт проекта: один процесс на $PORT)
 docker build -t bp426 .
