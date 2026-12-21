@@ -15,6 +15,13 @@
       "when": 1797866072666,
       "tag": "0001_smart_the_fury",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797881435312,
+      "tag": "0002_loud_susan_delgado",
+      "breakpoints": true
     }
   ]
 }

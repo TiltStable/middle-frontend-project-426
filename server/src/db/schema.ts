@@ -80,3 +80,50 @@ export const sessions = pgTable('sessions', {
     .references(() => users.id, { onDelete: 'cascade' }),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
+
+// Immutable purchase history: paid at creation, no status changes, no
+// cancellations (the course contract). The total is the server-computed
+// fact; pickup orders keep address NULL.
+export const orders = pgTable(
+  'orders',
+  {
+    id: serial('id').primaryKey(),
+    userId: integer('user_id')
+      .notNull()
+      .references(() => users.id),
+    status: text('status').notNull().default('paid'),
+    shippingMethod: text('shipping_method').notNull(),
+    recipientName: text('recipient_name').notNull(),
+    recipientPhone: text('recipient_phone').notNull(),
+    address: text('address'),
+    total: integer('total').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    check('orders_status_paid', sql`${table.status} = 'paid'`),
+    check('orders_total_positive', sql`${table.total} > 0`),
+    index('orders_user_id_idx').on(table.userId),
+  ],
+);
+
+// Snapshot rows: name and price are copied at purchase time, so an old
+// order stays readable even if the product later disappears from the
+// catalog — product_id deliberately has no foreign key.
+export const orderItems = pgTable(
+  'order_items',
+  {
+    id: serial('id').primaryKey(),
+    orderId: integer('order_id')
+      .notNull()
+      .references(() => orders.id, { onDelete: 'cascade' }),
+    productId: integer('product_id').notNull(),
+    productName: text('product_name').notNull(),
+    unitPrice: integer('unit_price').notNull(),
+    quantity: integer('quantity').notNull(),
+  },
+  (table) => [
+    check('order_items_unit_price_positive', sql`${table.unitPrice} > 0`),
+    check('order_items_quantity_range', sql`${table.quantity} BETWEEN 1 AND 99`),
+    index('order_items_order_id_idx').on(table.orderId),
+  ],
+);
