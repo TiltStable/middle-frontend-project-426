@@ -98,6 +98,22 @@ docker build -t bp426 .
 docker run --rm -e PORT=8081 -e DATABASE_URL=postgres://postgres:postgres@host.docker.internal:5434/pcparts -p 8081:8081 bp426
 ```
 
+## Каталог
+
+- Страница `/catalog`: список карточек (название-ссылка, цена в целых рублях,
+  описание, изображение с заглушкой при отсутствии, доступность с пометкой
+  недоступных), панель фильтров слева, на узких экранах — одной колонкой
+- Фильтры: категория, диапазон цены, «только в наличии», поиск по названию —
+  комбинируются и фильтруются на сервере; невалидные параметры отвечают 400
+  в формате problem-details
+- Состояние фильтров и страницы живёт в адресе: перезагрузка, «назад/вперёд»
+  и шареная ссылка восстанавливают ту же выдачу
+- Поиск отправляется через 300 мс после последней буквы, устаревшие запросы
+  отменяются
+- Сид при старте: 9 категорий, 51 товар (в том числе без изображений и
+  недоступные), идемпотентен
+- data-testid: `catalog-list`, `catalog-item`, `catalog-item-name`, `catalog-item-price`, `catalog-item-availability`, `catalog-empty`, `nav-catalog`, `catalog-filters`, `filter-category`, `filter-price-min`, `filter-price-max`, `filter-available`, `filter-search`, `filter-reset`, `catalog-pagination`, `catalog-page-prev`, `catalog-page-next`
+
 ## Аутентификация
 
 - Учётная запись и покупатель — одна сущность; отдельного «клиента» нет
