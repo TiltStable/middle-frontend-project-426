@@ -73,25 +73,27 @@ describe('ensureDatabase', () => {
   it('rethrows probe failures without attempting creation', async () => {
     probeError = Object.assign(new Error('connect ECONNREFUSED'), { code: 'ECONNREFUSED' });
 
-    await expect(ensureDatabase('postgres://postgres:postgres@host:5432/pcparts426')).rejects.toThrow(
-      /existence probe for "pcparts426" failed/,
-    );
+    await expect(
+      ensureDatabase('postgres://postgres:postgres@host:5432/pcparts426'),
+    ).rejects.toThrow(/existence probe for "pcparts426" failed/);
     expect(clientInstances).toHaveLength(1);
   });
 
   it('treats 42P04 from the CREATE as success', async () => {
     creatorQueryError = Object.assign(new Error('duplicate'), { code: '42P04' });
 
-    await expect(ensureDatabase('postgres://postgres:postgres@host:5432/pcparts426')).resolves.toBeUndefined();
+    await expect(
+      ensureDatabase('postgres://postgres:postgres@host:5432/pcparts426'),
+    ).resolves.toBeUndefined();
     expect(endCalls).toBe(1);
   });
 
   it('rethrows non-duplicate CREATE failures with context', async () => {
     creatorQueryError = Object.assign(new Error('permission denied'), { code: '42501' });
 
-    await expect(ensureDatabase('postgres://postgres:postgres@host:5432/pcparts426')).rejects.toThrow(
-      /CREATE DATABASE "pcparts426" failed/,
-    );
+    await expect(
+      ensureDatabase('postgres://postgres:postgres@host:5432/pcparts426'),
+    ).rejects.toThrow(/CREATE DATABASE "pcparts426" failed/);
     expect(endCalls).toBe(1);
   });
 
@@ -103,9 +105,9 @@ describe('ensureDatabase', () => {
   });
 
   it('rejects database names outside the plain charset', async () => {
-    await expect(ensureDatabase('postgres://postgres:postgres@host:5432/pc%22parts')).rejects.toThrow(
-      /outside \[A-Za-z0-9_\$\]/,
-    );
+    await expect(
+      ensureDatabase('postgres://postgres:postgres@host:5432/pc%22parts'),
+    ).rejects.toThrow(/outside \[A-Za-z0-9_\$\]/);
     expect(clientInstances).toHaveLength(0);
   });
 });
