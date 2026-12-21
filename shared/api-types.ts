@@ -4,6 +4,22 @@
  */
 
 export interface paths {
+    "/api/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Categories_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -28,6 +44,38 @@ export interface paths {
             cookie?: never;
         };
         get: operations["Me_me"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Products_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/products/{productId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ProductById_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -72,6 +120,11 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        Category: {
+            id: string;
+            slug: string;
+            name: string;
+        };
         Credentials: {
             /** Format: email */
             email: string;
@@ -125,9 +178,33 @@ export interface components {
             title: string;
             detail?: string;
         };
+        PageMeta: {
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            perPage: number;
+            /** Format: int32 */
+            total: number;
+            /** Format: int32 */
+            totalPages: number;
+        };
         ProblemFields: {
             title: string;
             detail?: string;
+        };
+        Product: {
+            id: string;
+            slug: string;
+            name: string;
+            description: string;
+            price: components["schemas"]["Money"];
+            categoryId: string;
+            imageUrl?: string;
+            available: boolean;
+        };
+        ProductPage: {
+            items: components["schemas"]["Product"][];
+            meta: components["schemas"]["PageMeta"];
         };
         UnauthorizedProblem: {
             /** @enum {number} */
@@ -151,13 +228,41 @@ export interface components {
         };
     };
     responses: never;
-    parameters: never;
+    parameters: {
+        "ProductsFilter.available": boolean;
+        "ProductsFilter.category": string;
+        "ProductsFilter.page": number;
+        "ProductsFilter.perPage": number;
+        "ProductsFilter.priceMax": number;
+        "ProductsFilter.priceMin": number;
+        "ProductsFilter.q": string;
+    };
     requestBodies: never;
     headers: never;
     pathItems: never;
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    Categories_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The request has succeeded. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Category"][];
+                };
+            };
+        };
+    };
     Health_health: {
         parameters: {
             query?: never;
@@ -203,6 +308,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UnauthorizedProblem"];
+                };
+            };
+        };
+    };
+    Products_list: {
+        parameters: {
+            query?: {
+                category?: components["parameters"]["ProductsFilter.category"];
+                q?: components["parameters"]["ProductsFilter.q"];
+                priceMin?: components["parameters"]["ProductsFilter.priceMin"];
+                priceMax?: components["parameters"]["ProductsFilter.priceMax"];
+                available?: components["parameters"]["ProductsFilter.available"];
+                page?: components["parameters"]["ProductsFilter.page"];
+                perPage?: components["parameters"]["ProductsFilter.perPage"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The request has succeeded. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductPage"];
+                };
+            };
+            /** @description The server could not understand the request due to invalid syntax. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorProblem"];
+                };
+            };
+        };
+    };
+    ProductById_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                productId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The request has succeeded. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Product"];
+                };
+            };
+            /** @description The server cannot find the requested resource. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotFoundProblem"];
                 };
             };
         };

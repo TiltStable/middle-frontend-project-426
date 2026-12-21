@@ -4,6 +4,19 @@ info:
   version: 0.0.0
 tags: []
 paths:
+  /api/categories:
+    get:
+      operationId: Categories_list
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Category'
   /api/health:
     get:
       operationId: Health_health
@@ -32,6 +45,52 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedProblem'
+  /api/products:
+    get:
+      operationId: Products_list
+      parameters:
+        - $ref: '#/components/parameters/ProductsFilter.category'
+        - $ref: '#/components/parameters/ProductsFilter.q'
+        - $ref: '#/components/parameters/ProductsFilter.priceMin'
+        - $ref: '#/components/parameters/ProductsFilter.priceMax'
+        - $ref: '#/components/parameters/ProductsFilter.available'
+        - $ref: '#/components/parameters/ProductsFilter.page'
+        - $ref: '#/components/parameters/ProductsFilter.perPage'
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductPage'
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorProblem'
+  /api/products/{productId}:
+    get:
+      operationId: ProductById_get
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFoundProblem'
   /api/session:
     post:
       operationId: Session_login
@@ -97,7 +156,84 @@ paths:
             schema:
               $ref: '#/components/schemas/Credentials'
 components:
+  parameters:
+    ProductsFilter.available:
+      name: available
+      in: query
+      required: false
+      schema:
+        type: boolean
+      explode: false
+    ProductsFilter.category:
+      name: category
+      in: query
+      required: false
+      schema:
+        type: string
+      explode: false
+    ProductsFilter.page:
+      name: page
+      in: query
+      required: false
+      schema:
+        type: integer
+        format: int32
+        minimum: 1
+        maximum: 2147483647
+        default: 1
+      explode: false
+    ProductsFilter.perPage:
+      name: perPage
+      in: query
+      required: false
+      schema:
+        type: integer
+        format: int32
+        minimum: 1
+        maximum: 48
+        default: 6
+      explode: false
+    ProductsFilter.priceMax:
+      name: priceMax
+      in: query
+      required: false
+      schema:
+        type: integer
+        format: int32
+        minimum: 0
+        maximum: 2147483647
+      explode: false
+    ProductsFilter.priceMin:
+      name: priceMin
+      in: query
+      required: false
+      schema:
+        type: integer
+        format: int32
+        minimum: 0
+        maximum: 2147483647
+      explode: false
+    ProductsFilter.q:
+      name: q
+      in: query
+      required: false
+      schema:
+        type: string
+      explode: false
   schemas:
+    Category:
+      type: object
+      required:
+        - id
+        - slug
+        - name
+      properties:
+        id:
+          type: string
+        slug:
+          type: string
+        name:
+          type: string
     Credentials:
       type: object
       required:
@@ -211,6 +347,26 @@ components:
           type: string
         detail:
           type: string
+    PageMeta:
+      type: object
+      required:
+        - page
+        - perPage
+        - total
+        - totalPages
+      properties:
+        page:
+          type: integer
+          format: int32
+        perPage:
+          type: integer
+          format: int32
+        total:
+          type: integer
+          format: int32
+        totalPages:
+          type: integer
+          format: int32
     ProblemFields:
       type: object
       required:
@@ -220,6 +376,45 @@ components:
           type: string
         detail:
           type: string
+    Product:
+      type: object
+      required:
+        - id
+        - slug
+        - name
+        - description
+        - price
+        - categoryId
+        - available
+      properties:
+        id:
+          type: string
+        slug:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          $ref: '#/components/schemas/Money'
+        categoryId:
+          type: string
+        imageUrl:
+          type: string
+        available:
+          type: boolean
+    ProductPage:
+      type: object
+      required:
+        - items
+        - meta
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Product'
+        meta:
+          $ref: '#/components/schemas/PageMeta'
     UnauthorizedProblem:
       type: object
       required:

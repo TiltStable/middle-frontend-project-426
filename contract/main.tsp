@@ -40,6 +40,39 @@ model Credentials {
   password: string;
 }
 
+// Catalog display model. The card shows name, price, description, image and
+// availability; prices are whole rubles.
+model Category {
+  id: string;
+  slug: string;
+  name: string;
+}
+
+model Product {
+  id: string;
+  slug: string;
+  name: string;
+  description: string;
+  price: Money;
+  categoryId: string;
+  // Field-absent when the product has no image: the frontend draws a
+  // placeholder instead of a broken <img>.
+  imageUrl?: string;
+  available: boolean;
+}
+
+model PageMeta {
+  page: int32;
+  perPage: int32;
+  total: int32;
+  totalPages: int32;
+}
+
+model ProductPage {
+  items: Product[];
+  meta: PageMeta;
+}
+
 // ─── Problem Details (RFC 9457) ──────────────────────────────────────────────
 // The `type` values are the closed dictionary the frontend keys user-facing
 // text on: a new case starts with a contract edit, not a code change. The
@@ -125,4 +158,35 @@ interface Session {
 @route("/api/me")
 interface Me {
   @get me(): User | UnauthorizedProblem;
+}
+
+@route("/api/categories")
+interface Categories {
+  @get list(): Category[];
+}
+
+// The catalog filters are part of the contract: the schema validates them,
+// nothing is parsed out of the query string by hand. The int32 ceilings are
+// stated explicitly (the parameter converter does not materialize them),
+// otherwise 2^31 values would reach PostgreSQL and overflow the columns.
+model ProductsFilter {
+  @query category?: string;
+  @query q?: string;
+  @query @minValue(0) @maxValue(2147483647) priceMin?: int32;
+  @query @minValue(0) @maxValue(2147483647) priceMax?: int32;
+  @query available?: boolean;
+  @query @minValue(1) @maxValue(2147483647) page?: int32 = 1;
+  // Without the ceiling one request pulls the whole catalog; a bigger page
+  // is a contract violation and answers 400.
+  @query @minValue(1) @maxValue(48) perPage?: int32 = 6;
+}
+
+@route("/api/products")
+interface Products {
+  @get list(...ProductsFilter): ProductPage | ValidationErrorProblem;
+}
+
+@route("/api/products/{productId}")
+interface ProductById {
+  @get get(@path productId: string): Product | NotFoundProblem;
 }

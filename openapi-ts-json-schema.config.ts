@@ -17,17 +17,22 @@ const config: Options = {
   outputPath: './shared/schemas',
   refHandling: 'keep',
   idMapper: ({ id }) => {
-    const prefix = '/components/schemas/';
-    // Loud guard instead of a silent fallback: an id outside the collection
-    // (a future targets.single entry, for example) would otherwise produce
-    // raw pointer ids in $id/$ref and fail later in Fastify, far from the
-    // cause.
-    if (!id.startsWith(prefix)) {
-      throw new Error(
-        `[contract] unexpected schema id "${id}": expected the "/components/schemas/" prefix; extend the idMapper in openapi-ts-json-schema.config.ts`,
-      );
+    const schemaPrefix = '/components/schemas/';
+    if (id.startsWith(schemaPrefix)) {
+      return id.slice(schemaPrefix.length);
     }
-    return id.slice(prefix.length);
+    // TypeSpec also emits named query models as reusable parameter
+    // components (ProductsFilter.category and friends). They are not a
+    // generation target — the querystring schema script consumes them
+    // straight from the document — so their ids pass through untouched.
+    if (id.startsWith('/components/parameters/')) {
+      return id;
+    }
+    // Loud guard: an id outside the known collections would otherwise
+    // silently poison $id/$ref values.
+    throw new Error(
+      `[contract] unexpected schema id "${id}": expected "/components/schemas/" or "/components/parameters/"; extend the idMapper in openapi-ts-json-schema.config.ts`,
+    );
   },
   plugins: [generateSchemaWith$idPlugin()],
 };

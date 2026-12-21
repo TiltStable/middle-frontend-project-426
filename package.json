@@ -39,7 +39,8 @@
     "tsx": "^4.23.15",
     "typescript": "~5.9.3",
     "vite": "^8.4.2",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
   },
   "scripts": {
     "dev:server": "tsx watch server/src/server.ts",
@@ -53,7 +54,7 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "contract:guard": "node -e \"const s=require('fs').readFileSync('contract/openapi.yaml','utf8'); if (/^paths:\\s*\\{\\}/m.test(s)) { console.error('contract/openapi.yaml has empty paths: the @service decorator is lost in contract/main.tsp?'); process.exit(1); }\"",
-    "contract": "tsp compile contract && npm run contract:guard && openapi-typescript contract/openapi.yaml -o shared/api-types.ts && openapi-ts-json-schema --config openapi-ts-json-schema.config.ts",
+    "contract": "tsp compile contract && npm run contract:guard && openapi-typescript contract/openapi.yaml -o shared/api-types.ts && openapi-ts-json-schema --config openapi-ts-json-schema.config.ts && node scripts/generate-query-schemas.mjs",
     "mock": "prism mock contract/openapi.yaml -p 4010"
   }
 }
