@@ -1,0 +1,15 @@
+/* Catalog: filters take a fixed column on wide screens and stack above the
+   list on narrow ones; minmax(0, 1fr) keeps wide cards from forcing a
+   horizontal scrollbar on a 390 px phone. */
+.catalog-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (min-width: 768px) {
+  .catalog-layout {
+    grid-template-columns: 280px minmax(0, 1fr);
+  }
+}

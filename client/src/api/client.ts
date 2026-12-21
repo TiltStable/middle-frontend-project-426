@@ -53,7 +53,13 @@ export async function request<T>(path: string, init: RequestInit = {}): Promise<
     return undefined as T;
   }
 
-  return (await response.json()) as T;
+  // A proxy or CDN answering HTML on a success status would otherwise
+  // surface as a raw SyntaxError from deep inside the app.
+  try {
+    return (await response.json()) as T;
+  } catch (error) {
+    throw new Error('Сервер вернул ответ в неожиданном формате.', { cause: error });
+  }
 }
 
 // React event handlers null event.currentTarget after the handler returns:

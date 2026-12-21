@@ -49,6 +49,9 @@ export default function Layout() {
         <Anchor component={Link} to="/" underline="never">
           Магазин комплектующих
         </Anchor>
+        <Anchor component={Link} to="/catalog" underline="never" data-testid="nav-catalog">
+          Каталог
+        </Anchor>
         {me ? (
           <>
             <Anchor component={Link} to="/account" underline="never" data-testid="nav-account">
