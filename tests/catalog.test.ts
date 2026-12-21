@@ -1,15 +1,20 @@
+import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { createApp } from '../server/src/app.js';
+import { runSeed } from '../server/src/db/seed.js';
+import * as schema from '../server/src/db/schema.js';
 import { makePublicDir, makeTestDb } from './helpers.js';
 
 describe('catalog endpoints', () => {
   let app: Awaited<ReturnType<typeof createApp>>;
   let client: Awaited<ReturnType<typeof makeTestDb>>['client'];
+  let db: Awaited<ReturnType<typeof makeTestDb>>['db'];
 
   beforeAll(async () => {
     const testDb = await makeTestDb();
     client = testDb.client;
+    db = testDb.db;
     app = createApp({ db: testDb.db, publicDir: makePublicDir(), logger: false });
   }, 30000);
 
@@ -206,6 +211,59 @@ describe('catalog endpoints', () => {
       );
       expect(withoutImage).toHaveLength(1);
       expect(withoutImage[0]?.name).toBe('Kingston NV2 1 ТБ');
+    });
+  });
+
+  describe('GET /api/promos', () => {
+    it('answers the seeded blocks with the product inside, all available', async () => {
+      const response = await app.inject({ method: 'GET', url: '/api/promos' });
+
+      expect(response.statusCode).toBe(200);
+      const promos = response.json();
+      expect(promos).toHaveLength(3);
+      for (const promo of promos) {
+        expect(typeof promo.id).toBe('string');
+        expect(typeof promo.title).toBe('string');
+        expect(typeof promo.text).toBe('string');
+        expect(promo.product.available).toBe(true);
+        expect(promo.product.price.currency).toBe('RUB');
+      }
+      const productIds = promos.map((promo: { product: { id: string } }) => promo.product.id);
+      expect(new Set(productIds).size).toBe(productIds.length);
+    });
+
+    it('keeps a promo on an unavailable product out of the response', async () => {
+      const [unavailable] = await db
+        .select({ id: schema.products.id })
+        .from(schema.products)
+        .where(eq(schema.products.available, false))
+        .limit(1);
+      expect(unavailable).toBeDefined();
+
+      await db
+        .insert(schema.promoBlocks)
+        .values({ title: 'probe-block', text: 'probe', productId: unavailable?.id ?? 0 });
+
+      try {
+        const withProbe = await app.inject({ method: 'GET', url: '/api/promos' });
+        const titles = withProbe.json().map((promo: { title: string }) => promo.title);
+        expect(titles).not.toContain('probe-block');
+      } finally {
+        await db.delete(schema.promoBlocks).where(eq(schema.promoBlocks.title, 'probe-block'));
+      }
+    });
+
+    it('answers an empty list when the shop advertises nothing', async () => {
+      await db.delete(schema.promoBlocks);
+      try {
+        const response = await app.inject({ method: 'GET', url: '/api/promos' });
+        expect(response.statusCode).toBe(200);
+        expect(response.json()).toEqual([]);
+      } finally {
+        await runSeed(db);
+      }
+      const restored = await app.inject({ method: 'GET', url: '/api/promos' });
+      expect(restored.json()).toHaveLength(3);
     });
   });
 

@@ -8,9 +8,21 @@ import type { components, paths } from '../../../shared/api-types.js';
 
 type Category = components['schemas']['Category'];
 type Product = components['schemas']['Product'];
+type Promo = components['schemas']['Promo'];
 // The query model is emitted as reusable parameters, not a schema: its
 // client-side shape lives under the operation.
 type ProductsQuery = NonNullable<NonNullable<paths['/api/products']['get']>['parameters']['query']>;
+
+const PRODUCT_COLUMNS = {
+  id: schema.products.id,
+  slug: schema.products.slug,
+  name: schema.products.name,
+  description: schema.products.description,
+  price: schema.products.price,
+  categoryId: schema.products.categoryId,
+  imageUrl: schema.products.imageUrl,
+  available: schema.products.available,
+};
 
 const CURRENCY = 'RUB';
 const INT32_MAX = 2147483647;
@@ -113,16 +125,7 @@ export function registerCatalogRoutes(app: FastifyInstance, db: AppDb): void {
       const total = counted?.total ?? 0;
 
       const rows = await db
-        .select({
-          id: schema.products.id,
-          slug: schema.products.slug,
-          name: schema.products.name,
-          description: schema.products.description,
-          price: schema.products.price,
-          categoryId: schema.products.categoryId,
-          imageUrl: schema.products.imageUrl,
-          available: schema.products.available,
-        })
+        .select(PRODUCT_COLUMNS)
         .from(schema.products)
         .innerJoin(schema.categories, eq(schema.products.categoryId, schema.categories.id))
         .where(whereClause)
@@ -144,16 +147,7 @@ export function registerCatalogRoutes(app: FastifyInstance, db: AppDb): void {
     }
 
     const [row] = await db
-      .select({
-        id: schema.products.id,
-        slug: schema.products.slug,
-        name: schema.products.name,
-        description: schema.products.description,
-        price: schema.products.price,
-        categoryId: schema.products.categoryId,
-        imageUrl: schema.products.imageUrl,
-        available: schema.products.available,
-      })
+      .select(PRODUCT_COLUMNS)
       .from(schema.products)
       .where(eq(schema.products.id, productId))
       .limit(1);
@@ -162,5 +156,30 @@ export function registerCatalogRoutes(app: FastifyInstance, db: AppDb): void {
     }
 
     void reply.code(200).send(toProduct(row));
+  });
+
+  // Promo blocks are stored content; the product rides inside so the home
+  // page needs one request. Only available products are advertised: an
+  // unavailable highlight reads as a shop error even when the seed guards it.
+  app.get('/api/promos', async () => {
+    const rows = await db
+      .select({
+        promoId: schema.promoBlocks.id,
+        title: schema.promoBlocks.title,
+        text: schema.promoBlocks.text,
+        ...PRODUCT_COLUMNS,
+      })
+      .from(schema.promoBlocks)
+      .innerJoin(schema.products, eq(schema.promoBlocks.productId, schema.products.id))
+      .where(eq(schema.products.available, true))
+      .orderBy(asc(schema.promoBlocks.id));
+
+    const promos: Promo[] = rows.map((row) => ({
+      id: String(row.promoId),
+      title: row.title,
+      text: row.text,
+      product: toProduct(row),
+    }));
+    return promos;
   });
 }
