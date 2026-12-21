@@ -157,6 +157,35 @@ docker run --rm -e PORT=8081 -e DATABASE_URL=postgres://postgres:postgres@host.d
 - data-testid: `nav-signup`, `nav-signin`, `nav-signout`, `nav-account`,
   `auth-email`, `auth-password`, `auth-submit`, `auth-error`
 
+## Оформление заказа и личный кабинет
+
+- Заказ создаётся только авторизованным и только при непустой корзине;
+  обе ситуации перехватываются редиректами (`/checkout` → `/signin`, пустая
+  корзина → `/cart`)
+- Тело запроса — только состав (`{productId, quantity}`) и данные получения:
+  сервер сам считает итог по ценам из БД, любые цены из тела игнорируются
+- Позиции заказа — снимок: `productName` и `priceAtPurchase` фиксируются на
+  момент покупки, `product_id` без внешнего ключа, поэтому снимок переживает
+  удаление товара из каталога
+- Отказ атомарный: если хотя бы один товар недоступен или неизвестен, заказ
+  не создаётся вовсе, ответ `400 /problems/unavailable-items` перечисляет
+  проблемные `unavailableProductIds`; дубликаты `productId` сливаются с
+  суммированием количества (итог за пределами 1..99 — ошибка валидации)
+- `delivery` требует адрес (пустой/из пробелов → `400
+  /problems/address-required`), `pickup` поле адреса не показывает; город не
+  спрашивается, email берётся из сессии
+- Статус заказа сразу `paid`, смены статусов нет; успешное оформление
+  открывает страницу успеха и очищает корзину
+- Кабинет показывает только свои заказы (новые сверху); просмотр одного
+  заказа изолирован по `user_id` в SQL, поэтому чужой заказ неотличим от
+  несуществующего — `404`
+- data-testid: `cart-checkout`, `checkout-form`, `checkout-method`,
+  `checkout-name`, `checkout-phone`, `checkout-address`, `checkout-submit`,
+  `order-error`, `order-success`, `order-total`, `order-status`,
+  `account-orders`, `account-order-item`, `account-order-toggle`,
+  `account-order-line`, `account-order-line-qty`, `account-order-line-price`,
+  `account-orders-empty`
+
 ---
 
 <details>
