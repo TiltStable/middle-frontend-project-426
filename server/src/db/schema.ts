@@ -9,6 +9,7 @@ import {
   pgTable,
   serial,
   text,
+  timestamp,
   uniqueIndex,
 } from 'drizzle-orm/pg-core';
 
@@ -58,3 +59,24 @@ export const promoBlocks = pgTable(
   },
   (table) => [uniqueIndex('promo_blocks_product_id_unique').on(table.productId)],
 );
+
+// The account is the buyer: orders will reference it from the checkout step.
+// The password never leaves this table in plaintext, only as a scrypt string.
+export const users = pgTable('users', {
+  id: serial('id').primaryKey(),
+  email: text('email').notNull().unique(),
+  passwordHash: text('password_hash').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+// Server-side sessions: the cookie carries an opaque random token, this row
+// is the source of truth. The token cannot be guessed or forged, so the
+// cookie needs no signature. created_at is the server-checked TTL (the
+// cookie Max-Age only tells the browser when to forget it).
+export const sessions = pgTable('sessions', {
+  id: text('id').primaryKey(),
+  userId: integer('user_id')
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});

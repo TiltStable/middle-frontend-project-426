@@ -8,6 +8,13 @@
       "when": 1797098658254,
       "tag": "0000_warm_blink",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797866072666,
+      "tag": "0001_smart_the_fury",
+      "breakpoints": true
     }
   ]
 }
