@@ -18,6 +18,7 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.3",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^24",
     "@types/pg": "^8",
     "@types/react": "^19.3.3",
@@ -43,8 +44,9 @@
     "build:server": "tsc -p server/tsconfig.json",
     "start": "node dist-server/server.js",
     "db:generate": "drizzle-kit generate",
-    "lint": "oxlint --deny-warnings client/src server/src tests && oxfmt --check client/src server/src tests",
+    "lint": "oxlint --deny-warnings client/src server/src tests e2e playwright.config.ts && oxfmt --check client/src server/src tests e2e playwright.config.ts",
     "test": "vitest run",
+    "test:e2e": "playwright test",
     "contract": "tsp compile contract && openapi-typescript contract/openapi.yaml -o shared/api-types.ts"
   }
 }
