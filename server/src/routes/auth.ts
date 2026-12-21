@@ -21,10 +21,12 @@ export const COOKIE_NAME = 'sid';
 
 const sessionCookie = (ttlMs: number): CookieSerializeOptions => ({
   httpOnly: true,
-  // Not 'auto': the production origin is https-only, and localhost counts as
-  // a trustworthy context, so Chromium-based browsers send the cookie on the
-  // http loopback too.
-  secure: true,
+  // 'auto' attaches the Secure flag only over https: on plain http a
+  // non-loopback host (the course checker harness, LAN previews) silently
+  // drops a Secure cookie, so every reload signs the user out. Behind
+  // Render's TLS-terminating proxy trustProxy restores the real scheme,
+  // keeping production Secure.
+  secure: 'auto',
   sameSite: 'lax',
   path: '/',
   maxAge: Math.round(ttlMs / 1000),

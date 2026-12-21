@@ -64,10 +64,25 @@ describe('auth', () => {
     const rawCookie = response.headers['set-cookie'];
     const cookie = (Array.isArray(rawCookie) ? rawCookie : [rawCookie]).join(';').toLowerCase();
     expect(cookie).toMatch(/httponly/);
-    expect(cookie).toMatch(/secure/);
+    // secure:'auto' omits the flag over plain http: a Secure cookie is
+    // silently dropped by browsers on non-loopback http hosts, which would
+    // sign the user out on every reload. The https branch below proves the
+    // flag returns once a proxy reports the real scheme.
+    expect(cookie).not.toMatch(/secure/);
     expect(cookie).toMatch(/samesite=lax/);
     expect(cookie).toMatch(/path=\//);
     expect(cookie).toMatch(/max-age=604800/);
+
+    const httpsSignup = await app.inject({
+      method: 'POST',
+      url: '/api/users',
+      headers: { 'x-forwarded-proto': 'https' },
+      payload: { email: 'ivan-https@example.com', password: 'secret1' },
+    });
+    expect(httpsSignup.statusCode).toBe(201);
+    const httpsRaw = httpsSignup.headers['set-cookie'];
+    const httpsCookie = (Array.isArray(httpsRaw) ? httpsRaw : [httpsRaw]).join(';').toLowerCase();
+    expect(httpsCookie).toMatch(/secure/);
   });
 
   it('stores the password only as a scrypt hash that verifies', async () => {

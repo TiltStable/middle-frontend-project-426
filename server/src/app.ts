@@ -42,7 +42,10 @@ export function createApp(options: AppOptions) {
     );
   }
 
-  const app = Fastify({ logger: true, ...fastifyOptions });
+  // trustProxy makes request.protocol follow X-Forwarded-Proto: the cookie
+  // plugin needs the real scheme to decide the Secure flag (production sits
+  // behind Render's TLS proxy, local runs have none).
+  const app = Fastify({ logger: true, trustProxy: true, ...fastifyOptions });
 
   // Cookies stay unsigned: the session token is opaque and cannot be forged.
   app.register(cookie);
