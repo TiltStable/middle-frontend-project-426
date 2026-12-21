@@ -1,9 +1,40 @@
 import '@mantine/core/styles.css';
 
 import { MantineProvider } from '@mantine/core';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import App from './App';
+import { Navigate, RouterProvider, createBrowserRouter } from 'react-router';
+
+import Layout from './components/Layout';
+import AccountPage from './pages/AccountPage';
+import HomePage from './pages/HomePage';
+import SignInPage from './pages/SignInPage';
+import SignUpPage from './pages/SignUpPage';
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      // Server answers (especially 401 on /api/me) are facts, not transient
+      // failures: retrying would only delay the UI state.
+      retry: false,
+      refetchOnWindowFocus: false,
+    },
+  },
+});
+
+const router = createBrowserRouter([
+  {
+    element: <Layout />,
+    children: [
+      { path: '/', element: <HomePage /> },
+      { path: '/signup', element: <SignUpPage /> },
+      { path: '/signin', element: <SignInPage /> },
+      { path: '/account', element: <AccountPage /> },
+    ],
+  },
+  { path: '*', element: <Navigate to="/" replace /> },
+]);
 
 const rootElement = document.getElementById('root');
 
@@ -14,7 +45,9 @@ if (!rootElement) {
 createRoot(rootElement).render(
   <StrictMode>
     <MantineProvider>
-      <App />
+      <QueryClientProvider client={queryClient}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>
     </MantineProvider>
   </StrictMode>,
 );
