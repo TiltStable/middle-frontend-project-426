@@ -10,6 +10,7 @@ import { Navigate, RouterProvider, createBrowserRouter } from 'react-router';
 
 import Layout from './components/Layout';
 import AccountPage from './pages/AccountPage';
+import CartPage from './pages/CartPage';
 import CatalogPage from './pages/CatalogPage';
 import HomePage from './pages/HomePage';
 import ProductPage from './pages/ProductPage';
@@ -34,6 +35,7 @@ const router = createBrowserRouter([
       { path: '/', element: <HomePage /> },
       { path: '/catalog', element: <CatalogPage /> },
       { path: '/products/:productId', element: <ProductPage /> },
+      { path: '/cart', element: <CartPage /> },
       { path: '/signup', element: <SignUpPage /> },
       { path: '/signin', element: <SignInPage /> },
       { path: '/account', element: <AccountPage /> },
